@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numismática de México</title>
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2a2118;--mut:#6f6354;--line:#e2d8c4;--acc:#8a5a14;--acc2:#5d3b0c;--ok:#2f6b3a;--warn:#9a3b1e}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1812;--card:#26211a;--ink:#f1e9d8;--mut:#b3a68f;--line:#3a3226;--acc:#d9a441;--acc2:#f0c36d;--ok:#7cc48a;--warn:#e68a6c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif}
+header{padding:28px 20px 18px;border-bottom:1px solid var(--line);text-align:center}
+h1{margin:0;font-size:1.7rem;letter-spacing:.02em;color:var(--acc2)}
+header p{margin:6px auto 0;max-width:640px;color:var(--mut);font-size:.95rem}
+main{max-width:980px;margin:0 auto;padding:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:4px;font-family:system-ui,sans-serif}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem}
+button{font:600 .95rem system-ui,sans-serif;padding:10px 18px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--acc)}
+button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.msg{padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-family:system-ui,sans-serif;font-size:.95rem}
+.msg.none{border-color:var(--warn);color:var(--warn)}
+.msg.info{color:var(--mut)}
+.coin{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:14px;overflow:hidden}
+.coin>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.coin>summary::-webkit-details-marker{display:none}
+.coin h3{margin:0;font-size:1.1rem;color:var(--acc2)}
+.coin{content-visibility:auto;contain-intrinsic-size:auto 80px}
+.flash{outline:3px solid var(--acc);outline-offset:2px}
+a.kmlink{color:var(--acc2);font-weight:600;text-decoration:underline;cursor:pointer}
+.tag{font:.75rem system-ui,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--mut);margin-left:6px}
+.body{padding:0 16px 16px}
+.sec-t{font:700 .78rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin:16px 0 6px}
+dl{display:grid;grid-template-columns:150px 1fr;gap:5px 12px;margin:0}
+dt{color:var(--mut);font-size:.9rem}dd{margin:0}
+.na{color:var(--warn);font-style:italic}
+table{border-collapse:collapse;width:100%;font:.88rem system-ui,sans-serif}
+th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+.coinimg{flex:none;border-radius:6px;background-color:#fff;border:1px solid var(--line)}
+.insight{margin-top:14px;padding:12px 14px;border-left:4px solid var(--acc);background:var(--bg);border-radius:8px;font:.92rem/1.5 system-ui,sans-serif}
+.insight b{color:var(--acc2)}
+.insight.top{margin:6px 0 18px}
+.foot{color:var(--mut);font:.8rem system-ui,sans-serif;text-align:center;padding:10px 20px 30px}
+@media(max-width:560px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Numismática de México</h1>
+<p>Identifica una moneda por su descripción. Los datos salen únicamente del catálogo cargado; si no aparecen ahí, la aplicación lo indica.</p>
+</header>
+<main>
+<form class="panel" id="form">
+<div class="grid">
+<div><label for="den">Denominación</label><input id="den" list="denList" placeholder="ej. 8 reales, 5 centavos, peso"><datalist id="denList"></datalist></div>
+<div><label for="mat">Material</label><select id="mat"><option value="">Cualquiera</option></select></div>
+<div><label for="mint">Ceca</label><select id="mint"><option value="">Cualquiera</option></select></div>
+<div><label for="year">Año</label><input id="year" inputmode="numeric" placeholder="ej. 1774"></div>
+<div><label for="eng">Grabador / ensayador (iniciales)</label><input id="eng" placeholder="ej. FM, JM, PJ"></div>
+<div><label for="txt">Otro dato (gobernante, leyenda, KM#)</label><input id="txt" placeholder="ej. Carlos III, KM# 78.2"></div>
+</div>
+<div class="row"><button type="submit">Buscar en el catálogo</button><button type="button" class="sec" id="btnReset">Limpiar</button><span id="count" style="color:var(--mut);font:.85rem system-ui,sans-serif"></span></div>
+</form>
+<div id="results"></div>
+</main>
+<div class="foot">Fuente: Catálogo de monedas de México cargado en el proyecto. Los precios son los publicados en el catálogo (no incluye información posterior). Grabador: el catálogo no registra grabadores; sí las iniciales de ensayador / casa de moneda junto a cada año.</div>
+
+<script>
+(async()=>{
+let DATA=[];
+try{ DATA = await (await fetch('catalog.json')).json(); }catch(e){ document.getElementById('results').innerHTML='<div class="msg none">No se pudo cargar el catálogo.</div>'; return; }
+const $ = id => document.getElementById(id);
+const NA = 'No hay información en el catálogo.';
+const norm = s => (s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const MINTS = [
+ ['Ciudad de México','Mexico City',['Mo','M']],['Zacatecas','Zacatecas',['Zs','Z']],['Guanajuato','Guanajuato',['Go']],
+ ['Durango','Durango',['Do']],['Guadalajara','Guadalajara',['Ga']],['Culiacán','Culiacan',['Cn']],
+ ['San Luis Potosí','San Luis Potosi',['SLP','Pi']],['Chihuahua','Chihuahua',['Ca','CA','C']],['Hermosillo','Hermosillo',['Ho']],
+ ['Álamos','Alamos',['As']],['Guerrero','Guerrero',['GRO','Gro']],['Guadalupe y Calvo','Guadalupe y Calvo',['GC']],
+ ['Oaxaca','Oaxaca',['Oa']],['Estado de México','Estado de Mexico',[]],['Real de Catorce','Real de Catorce',[]]
+];
+const MATS = [['Plata','silver'],['Oro','gold'],['Cobre','copper'],['Latón','brass'],['Bronce','bronze'],['Cuproníquel','copper-nickel'],['Aluminio-bronce','aluminum-bronze'],['Acero inoxidable','stainless steel'],['Níquel','nickel'],['Plomo','lead'],['Bimetálica','bi-metallic']];
+const MAT_ES = {silver:'Plata',gold:'Oro',copper:'Cobre',brass:'Latón',bronze:'Bronce','copper-nickel':'Cuproníquel','aluminum-bronze':'Aluminio-bronce','stainless steel':'Acero inoxidable',nickel:'Níquel',lead:'Plomo'};
+const GRADE = {G4:'G-4 (Bien)',VG8:'VG-8 (Muy bien)',F12:'F-12 (Fina)',VF20:'VF-20 (Muy fina)',XF40:'XF-40 (Extra fina)',MS60:'MS-60 (Sin circular)',MS63:'MS-63',MS65:'MS-65',PF63:'PF-63 (Proof)',PF65:'PF-65 (Proof)'};
+
+function matText(o){
+  const m = (o.material||'').toLowerCase(); if(!m) return null;
+  const parts=[]; Object.keys(MAT_ES).forEach(k=>{ if(m.includes(k)) parts.push(MAT_ES[k]); });
+  let t = [...new Set(parts)].join(' + ') || o.material;
+  if(m.includes('bi-metallic')||m.includes('center')) t='Bimetálica: '+o.material;
+  return t;
+}
+function matCats(o){
+  const m=(o.material||'').toLowerCase(), r=[];
+  MATS.forEach(([es,en])=>{ if(m.includes(en)) r.push(en); });
+  if(m.includes('copper-nickel')) { const i=r.indexOf('copper'); if(i>=0) r.splice(i,1); }
+  if(m.includes('aluminum-bronze')) { const i=r.indexOf('bronze'); if(i>=0) r.splice(i,1); }
+  if(m.includes('center')||m.includes('bi-metallic')) r.push('bi-metallic');
+  return r;
+}
+function normDen(s){
+  let t = norm(s).replace(/\(.*?\)/g,'').trim();
+  t = t.replace(/^medio real$/,'1/2 real').replace(/^cuartillo$/,'1/4 real');
+  t = t.replace(/^(1|un|una)\s+(?=[a-z])/,'');
+  t = t.replace(/^(\d+)\s+(reale|peso|centavo|escudo)$/,(m,n,w)=>n+' '+w+'s').replace(/^(\d+)\s+reales$/,'$1 reales');
+  if(/^reales$/.test(t)) t='real'; 
+  return t;
+}
+DATA.forEach(o=>{
+  o._den = normDen(o.denom); o._i = (DATA._c = (DATA._c||0) + 1);
+  o._cats = matCats(o);
+  o._marks = new Set(); o._yrs = [];
+  o.rows.forEach(r=>{
+    (r.mm||'').split(/\s+/).filter(Boolean).forEach(t=>o._marks.add(t));
+    const m = (r.date||'').match(/(\d{4})/g); if(m) m.forEach(y=>o._yrs.push(+y));
+  });
+  o._text = norm([o.km,o.ruler,o.subject,o.obv,o.rev,o.note,o.edge,o.mint].join(' '));
+});
+// filtros
+$('denList').innerHTML = [...new Set(DATA.map(o=>o.denom).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true})).map(d=>`<option value="${esc(d)}">`).join('');
+MATS.forEach(([es,en])=>$('mat').add(new Option(es,en)));
+MINTS.forEach(([es,en])=>$('mint').add(new Option(es,en)));
+
+function rowYearMatch(r,y){
+  const d=r.date||''; const ms=d.match(/\d{4}/g)||[];
+  if(ms.some(m=>+m===y)) return true;
+  const rg=d.match(/(\d{4})-(\d{4})/); if(rg && y>=+rg[1] && y<=+rg[2]) return true;
+  return false;
+}
+function entryYearMatch(o,y){
+  return o.rows.some(r=>rowYearMatch(r,y));
+}
+function search(q){
+  const den=q.den?normDen(q.den):'', y=q.year?parseInt(q.year,10):null, eng=norm(q.eng), txt=norm(q.txt);
+  const mintDef = q.mint? MINTS.find(m=>m[1]===q.mint):null;
+  const res=[];
+  for(const o of DATA){
+    let score=0;
+    if(den){ if(o._den===den) score+=3; else if(o._den.startsWith(den+' ') && !/\d/.test(den)) score+=1; else continue; }
+    if(q.mat){ if(!o._cats.includes(q.mat)) continue; score+=2; }
+    if(mintDef){
+      const byName = o.mint===mintDef[1];
+      const byMark = mintDef[2].some(k=>o._marks.has(k));
+      if(!byName && !byMark) continue; score+=2;
+    }
+    if(y){ if(!entryYearMatch(o,y)) continue; score+=3; }
+    if(eng){
+      const toks=eng.split(/[\s,]+/).filter(Boolean);
+      const ok = toks.every(t=>[...o._marks].some(m=>norm(m)===t) || o.rows.some(r=>norm(r.mm).split(' ').includes(t)));
+      if(!ok) continue; score+=2;
+    }
+    if(txt){
+      const kmq = txt.match(/^km#?\s*(\S+)$/);
+      if(kmq){ if(norm(o.km)!==kmq[1]) continue; score+=5; }
+      else { const words=txt.split(' ').filter(w=>w.length>1); if(!words.every(w=>o._text.includes(w))) continue; score+=2; }
+    }
+    res.push({o,score});
+  }
+  res.sort((a,b)=>b.score-a.score);
+  return res;
+}
+function fmt(v,suffix=''){ return v? esc(v)+suffix : `<span class="na">${NA}</span>`; }
+function yearRange(o){
+  if(!o._yrs.length) return null;
+  const a=Math.min(...o._yrs), b=Math.max(...o._yrs); return a===b?String(a):a+'–'+b;
+}
+function priceTable(o,y){
+  let rows=o.rows;
+  if(y){ const m=rows.filter(r=>rowYearMatch(r,y)); if(m.length) rows=m; }
+  const grades=o.grades.length?o.grades:[];
+  const pr = rows.filter(r=>r.prices || r.price_proof);
+  if(!pr.length) return `<p class="na">${NA} (sin precios de referencia para esta ficha)</p>`;
+  const LIM = y?200:25;
+  const shown=pr.slice(0,LIM);
+  let h='<div class="scroll"><table><thead><tr><th>Año</th><th>Ceca / ensayador</th><th>Tirada</th>';
+  grades.forEach(g=>h+=`<th title="${esc(GRADE[g]||g)}">${esc(g)}</th>`); h+='<th>Proof</th></tr></thead><tbody>';
+  shown.forEach(r=>{
+    h+=`<tr><td>${esc(r.date||'')}</td><td>${esc(r.mm||'')}</td><td>${r.mintage?esc(r.mintage):'—'}</td>`;
+    grades.forEach(g=>h+=`<td>${r.prices&&r.prices[g]!==undefined?esc(r.prices[g]):'—'}</td>`);
+    h+=`<td>${r.price_proof?esc(r.proof+': '+r.price_proof):'—'}</td></tr>`;
+  });
+  h+='</tbody></table></div>';
+  if(pr.length>shown.length) h+=`<p style="color:var(--mut);font:.82rem system-ui">Se muestran ${shown.length} de ${pr.length} filas. Indica un año para filtrar.</p>`;
+  return h;
+}
+function pn(s){ if(s==null) return NaN; const n=parseFloat(String(s).replace(/,/g,'')); return Number.isFinite(n)?n:NaN; }
+function pricedRows(o,y){
+  let rows=o.rows; if(y){ const m=rows.filter(r=>rowYearMatch(r,y)); if(m.length) rows=m; }
+  return rows.filter(r=>r.prices||r.price_proof);
+}
+function rowMintage(r){
+  const t=String(r.mintage||'').trim().toLowerCase();
+  if(t==='unique') return 1;
+  const n=pn(t); return n>0?n:NaN;
+}
+function rowPrices(r){
+  const out=[]; if(r.prices) Object.keys(r.prices).forEach(g=>{const v=pn(r.prices[g]); if(!isNaN(v)) out.push([g,v,r.prices[g]]);});
+  if(r.price_proof){const v=pn(r.price_proof); if(!isNaN(v)) out.push([r.proof||'PF',v,r.price_proof]);}
+  return out;
+}
+function insightHtml(entries,y,global){
+  const all=[]; entries.forEach(e=>e.rows.forEach(r=>all.push({o:e.o,r})));
+  const dates=new Set(all.map(x=>x.o.km+'|'+(x.r.date||'')));
+  if(dates.size<2) return '';
+  const lab=x=>`${esc(x.r.date||'s/f')}${x.r.mm?' '+esc(x.r.mm):''}${x.r.proof?' (Proof)':''}${global?` · ${esc(x.o.denom||'')} <a href="#c${x.o._i}" class="kmlink" data-go="c${x.o._i}" title="Ir a esta ficha">KM# ${esc(x.o.km)}</a>`:''}`;
+  const withM=all.map(x=>({...x,m:rowMintage(x.r)})).filter(x=>!isNaN(x.m));
+  const cls='insight'+(global?' top':'');
+  const title=global?'Entre todos los resultados':'En esta ficha';
+  if(withM.length){
+    const min=Math.min(...withM.map(x=>x.m));
+    const best=withM.filter(x=>x.m===min);
+    const shown=best.slice(0,4).map(lab).join('; ');
+    const extra=best.length>4?` y ${best.length-4} más con la misma tirada`:'';
+    const partial=withM.length<all.length?` Se compara solo entre los ${withM.length} de ${all.length} registros que tienen tirada en el catálogo.`:'';
+    return `<div class="${cls}"><b>${title}, el año más escaso según la tirada:</b> ${shown}${extra} — tirada de ${min.toLocaleString('es-MX')} piezas.${partial}</div>`;
+  }
+  let top=null;
+  all.forEach(x=>{ const ps=rowPrices(x.r); if(!ps.length) return; const mx=Math.max(...ps.map(p=>p[1])); if(!top||mx>top.mx) top={...x,mx,ps}; });
+  if(!top) return `<div class="${cls}"><b>${title}:</b> <span class="na">${NA}</span> (sin tirada ni precios para comparar)</div>`;
+  const range=top.ps.map(p=>`${esc(p[0])}: ${esc(p[2])}`).join(' · ');
+  return `<div class="${cls}"><b>${title}:</b> el catálogo no registra la tirada. La moneda más valiosa según sus precios por condición es ${lab(top)} — ${range}.</div>`;
+}
+function coinImg(o){
+  if(!Array.isArray(o.img)) return '';
+  const [s,yy,w,h]=o.img.map(Number);
+  if(![s,yy,w,h].every(Number.isFinite)) return '';
+  return `<div class="coinimg" role="img" aria-label="Imagen de la moneda KM# ${esc(o.km)} (anverso y reverso), tomada del catálogo" style="width:${w}px;height:${h}px;background:#fff url(img/s${s}.jpg) 0 -${yy}px no-repeat"></div>`;
+}
+function card(o,y,open){
+  const mt=matText(o);
+  const fromMarks = MINTS.filter(m=>m[2].some(k=>o._marks.has(k))).map(m=>m[0]);
+  const mints = o.mint ? o.mint : (fromMarks.length ? fromMarks.join(', ')+' (según marca de ceca en las fechas)' : null);
+  const marks=[...o._marks].filter(t=>/^(Mo|M|Go|Zs|Z|Do|Ga|Ca|CA|Cn|As|Pi|SLP|Ho|Oa|GRO|Gro|C)$/.test(t)).slice(0,6).join(', ');
+  return `<details class="coin" id="c${o._i}" ${open?'open':''}><summary>${coinImg(o)}<h3>${esc(o.denom||'Sin denominación')} <span class="tag">KM# ${esc(o.km)}</span></h3>
+  <span style="color:var(--mut);font:.88rem system-ui">${esc(mt||'')} · ${esc(yearRange(o)||'sin fechas')}</span></summary>
+  <div class="body">${o.img&&o.imgFrom?`<p style="color:var(--mut);font:.82rem system-ui;margin:0 0 8px">Imagen compartida con KM# ${esc(o.imgFrom)}: el catálogo usa la misma foto para este tipo.</p>`:''}
+   <div class="sec-t">Denominación</div><dl><dt>Valor facial</dt><dd>${fmt(o.denom)}</dd><dt>Sección del catálogo</dt><dd>${fmt(o.section)}</dd>${o.subject?`<dt>Tema</dt><dd>${esc(o.subject)}</dd>`:''}</dl>
+   <div class="sec-t">Acuñación</div><dl>
+    <dt>Años</dt><dd>${fmt(yearRange(o))}</dd>
+    <dt>Ceca</dt><dd>${mints?esc(mints):`<span class="na">${NA}</span>`}${marks?` <span style="color:var(--mut)">(marcas: ${esc(marks)})</span>`:''}</dd>
+    <dt>Gobernante</dt><dd>${fmt(o.ruler)}</dd>
+    <dt>Grabador</dt><dd><span class="na">El catálogo no registra grabadores; ver iniciales de ensayador en la tabla.</span></dd></dl>
+   <div class="sec-t">Material</div><dl><dt>Metal</dt><dd>${fmt(mt)}</dd>
+    <dt>Ley / fineza</dt><dd>${fmt(o.fineness)}</dd><dt>Metal fino</dt><dd>${fmt(o.pure_oz)}</dd></dl>
+   <div class="sec-t">Características</div><dl>
+    <dt>Peso</dt><dd>${fmt(o.weight_g,' g')}</dd><dt>Diámetro</dt><dd>${fmt(o.size_mm,' mm')}</dd><dt>Canto</dt><dd>${fmt(o.edge)}</dd>
+    <dt>Anverso</dt><dd>${fmt(o.obv)}</dd><dt>Reverso</dt><dd>${fmt(o.rev)}</dd>${o.note?`<dt>Nota</dt><dd>${esc(o.note)}</dd>`:''}</dl>
+   <div class="sec-t">Precios de referencia según condición${y?` · año ${y}`:''}</div>${priceTable(o,y)}${insightHtml([{o,rows:pricedRows(o,y)}],y,false)}
+   <p style="color:var(--mut);font:.78rem system-ui;margin:8px 0 0">Valores tal como se publican en el catálogo; la moneda no se indica en el texto extraído. G=Bien, VG=Muy bien, F=Fina, VF=Muy fina, XF=Extra fina, MS=Sin circular, PF=Proof.</p>
+  </div></details>`;
+}
+function matPrimary(o){
+  const m=(o.material||'').toLowerCase(); if(!m) return 'Sin información de material';
+  if(m.includes('bi-metallic')||m.includes('center')) return 'Bimetálica';
+  let best=null,pos=1e9;
+  MATS.forEach(([es,en])=>{ if(en==='bi-metallic') return; const i=m.indexOf(en); if(i>=0 && (i<pos || (i===pos && best && en.length>best[1].length))){pos=i;best=[es,en];} });
+  return best?best[0]:'Otro material';
+}
+function matSummaryHtml(res){
+  const c={}; res.forEach(r=>{const k=matPrimary(r.o); c[k]=(c[k]||0)+1;});
+  const rows=Object.entries(c).sort((a,b)=>b[1]-a[1]);
+  return `<div class="insight top"><b>Total de fichas encontradas: ${res.length}, por material</b><div class="scroll"><table style="margin-top:8px;max-width:420px"><thead><tr><th>Material</th><th style="text-align:right">Fichas</th><th style="text-align:right">%</th></tr></thead><tbody>${rows.map(([k,n])=>`<tr><td>${esc(k)}</td><td style="text-align:right">${n}</td><td style="text-align:right">${(n*100/res.length).toFixed(1)}%</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function render(q){
+  const res=search(q); const y=q.year?parseInt(q.year,10):null;
+  const box=$('results');
+  const any = q.den||q.mat||q.mint||q.year||q.eng||q.txt;
+  if(!any){ box.innerHTML='<div class="msg info">Escribe algún dato de la moneda para consultar el catálogo.</div>'; $('count').textContent=''; return; }
+  if(!res.length){ box.innerHTML=`<div class="msg none"><b>No hay información</b> en el catálogo para esta combinación de datos. Prueba quitando algún filtro (por ejemplo el año o el grabador) o revisando la denominación.</div>`; $('count').textContent='0 resultados'; return; }
+  $('count').textContent = res.length+' ficha'+(res.length>1?'s':'')+' encontrada'+(res.length>1?'s':'');
+  box.innerHTML = (res.length>10?matSummaryHtml(res):'') + res.map((r,i)=>card(r.o,y,res.length<=3&&i<3)).join('') + (res.length>1?insightHtml(res.map(r=>({o:r.o,rows:pricedRows(r.o,y)})),y,true):'');
+}
+function readForm(){ return {den:$('den').value.trim(),mat:$('mat').value,mint:$('mint').value,year:$('year').value.trim(),eng:$('eng').value.trim(),txt:$('txt').value.trim()}; }
+$('form').addEventListener('submit',e=>{e.preventDefault();render(readForm());});
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a.kmlink'); if(!a) return;
+  e.preventDefault();
+  const el=document.getElementById(a.dataset.go); if(!el) return;
+  el.open=true; el.classList.add('flash');
+  const go=()=>el.scrollIntoView({behavior:'smooth',block:'start'});
+  go(); setTimeout(go,300); setTimeout(()=>el.classList.remove('flash'),2500);
+});
+$('btnReset').addEventListener('click',()=>{
+  HTMLFormElement.prototype.reset.call($('form'));
+  ['den','year','eng','txt'].forEach(i=>{$(i).value='';});
+  $('mat').value='';$('mint').value='';
+  render({});
+});
+render({});
+})();
+</script>
+</body>
+</html>
