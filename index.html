@@ -91,18 +91,21 @@ const MATS = [['Plata','silver'],['Oro','gold'],['Cobre','copper'],['Latón','br
 const MAT_ES = {silver:'Plata',gold:'Oro',copper:'Cobre',brass:'Latón',bronze:'Bronce','copper-nickel':'Cuproníquel','aluminum-bronze':'Aluminio-bronce','stainless steel':'Acero inoxidable',nickel:'Níquel',lead:'Plomo'};
 const GRADE = {G4:'G-4 (Bien)',VG8:'VG-8 (Muy bien)',F12:'F-12 (Fina)',VF20:'VF-20 (Muy fina)',XF40:'XF-40 (Extra fina)',MS60:'MS-60 (Sin circular)',MS63:'MS-63',MS65:'MS-65',PF63:'PF-63 (Proof)',PF65:'PF-65 (Proof)'};
 
+// Aleaciones compuestas: se detectan primero y se quitan del texto para que
+// "copper-nickel" no cuente también como "copper" ni "nickel".
+const MAT_COMPUESTOS = ['copper-nickel','aluminum-bronze','stainless steel'];
 function matText(o){
   const m = (o.material||'').toLowerCase(); if(!m) return null;
-  const parts=[]; Object.keys(MAT_ES).forEach(k=>{ if(m.includes(k)) parts.push(MAT_ES[k]); });
-  let t = [...new Set(parts)].join(' + ') || o.material;
-  if(m.includes('bi-metallic')||m.includes('center')) t='Bimetálica: '+o.material;
-  return t;
+  if(m.includes('bi-metallic')||m.includes('center')) return 'Bimetálica: '+o.material;
+  let rest = m; const parts=[];
+  MAT_COMPUESTOS.forEach(k=>{ if(rest.includes(k)){ parts.push(MAT_ES[k]); rest = rest.split(k).join(' '); } });
+  Object.keys(MAT_ES).forEach(k=>{ if(!MAT_COMPUESTOS.includes(k) && rest.includes(k)) parts.push(MAT_ES[k]); });
+  return [...new Set(parts)].join(' + ') || o.material;
 }
 function matCats(o){
-  const m=(o.material||'').toLowerCase(), r=[];
-  MATS.forEach(([es,en])=>{ if(m.includes(en)) r.push(en); });
-  if(m.includes('copper-nickel')) { const i=r.indexOf('copper'); if(i>=0) r.splice(i,1); }
-  if(m.includes('aluminum-bronze')) { const i=r.indexOf('bronze'); if(i>=0) r.splice(i,1); }
+  let m=(o.material||'').toLowerCase(); const r=[];
+  ['copper-nickel','aluminum-bronze'].forEach(k=>{ if(m.includes(k)){ r.push(k); m = m.split(k).join(' '); } });
+  MATS.forEach(([es,en])=>{ if(en!=='bi-metallic' && m.includes(en)) r.push(en); });
   if(m.includes('center')||m.includes('bi-metallic')) r.push('bi-metallic');
   return r;
 }
