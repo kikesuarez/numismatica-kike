@@ -180,7 +180,7 @@ function priceTable(o,y){
   if(y){ const m=rows.filter(r=>rowYearMatch(r,y)); if(m.length) rows=m; }
   const grades=o.grades.length?o.grades:[];
   const pr = rows.filter(r=>r.prices || r.price_proof);
-  if(!pr.length) return `<p class="na">${NA} (sin precios de referencia para esta ficha)</p>`;
+  if(!pr.length) return `<p class="na">${NA} (sin precios de referencia para esta pieza)</p>`;
   const LIM = y?200:25;
   const shown=pr.slice(0,LIM);
   let h='<div class="scroll"><table><thead><tr><th>Año</th><th>Ceca / ensayador</th><th>Tirada</th>';
@@ -213,10 +213,10 @@ function insightHtml(entries,y,global){
   const all=[]; entries.forEach(e=>e.rows.forEach(r=>all.push({o:e.o,r})));
   const dates=new Set(all.map(x=>x.o.km+'|'+(x.r.date||'')));
   if(dates.size<2) return '';
-  const lab=x=>`${esc(x.r.date||'s/f')}${x.r.mm?' '+esc(x.r.mm):''}${x.r.proof?' (Proof)':''}${global?` · ${esc(x.o.denom||'')} <a href="#c${x.o._i}" class="kmlink" data-go="c${x.o._i}" title="Ir a esta ficha">KM# ${esc(x.o.km)}</a>`:''}`;
+  const lab=x=>`${esc(x.r.date||'s/f')}${x.r.mm?' '+esc(x.r.mm):''}${x.r.proof?' (Proof)':''}${global?` · ${esc(x.o.denom||'')} <a href="#c${x.o._i}" class="kmlink" data-go="c${x.o._i}" title="Ir a esta pieza">KM# ${esc(x.o.km)}</a>`:''}`;
   const withM=all.map(x=>({...x,m:rowMintage(x.r)})).filter(x=>!isNaN(x.m));
   const cls='insight'+(global?' top':'');
-  const title=global?'Entre todos los resultados':'En esta ficha';
+  const title=global?'Entre todos los resultados':'En esta pieza';
   if(withM.length){
     const min=Math.min(...withM.map(x=>x.m));
     const best=withM.filter(x=>x.m===min);
@@ -236,6 +236,18 @@ function coinImg(o){
   const [s,yy,w,h]=o.img.map(Number);
   if(![s,yy,w,h].every(Number.isFinite)) return '';
   return `<div class="coinimg" role="img" aria-label="Imagen de la moneda KM# ${esc(o.km)} (anverso y reverso), tomada del catálogo" style="width:${w}px;height:${h}px;background:#fff url(img/s${s}.jpg) 0 -${yy}px no-repeat"></div>`;
+}
+// Moneda más cara entre todos los resultados según precios por condición, sin considerar la tirada.
+function topPriceAllHtml(entries,y){
+  const best=[];
+  entries.forEach(e=>pricedRows(e.o,y).forEach(r=>{ const ps=rowPrices(r); if(!ps.length) return; best.push({o:e.o,r,ps,mx:Math.max(...ps.map(p=>p[1]))}); }));
+  if(!best.length) return `<div class="insight top"><b>Entre todos los resultados, la moneda más cara:</b> <span class="na">${NA}</span></div>`;
+  const top=Math.max(...best.map(b=>b.mx));
+  const det=best.filter(b=>b.mx===top).map(b=>{
+    const lab=`${esc(b.r.date||'s/f')}${b.r.mm?' '+esc(b.r.mm):''}${b.r.proof?' (Proof)':''}`;
+    return `${lab} · ${esc(b.o.denom||'')} <a href="#c${b.o._i}" class="kmlink" data-go="c${b.o._i}" title="Ir a esta pieza">KM# ${esc(b.o.km)}</a>: `+b.ps.map(p=>`${esc(p[0])} ${esc(p[2])}`).join(' · ');
+  }).join('<br>');
+  return `<div class="insight top"><b>Entre todos los resultados, la moneda más cara es</b> (según precios por condición, sin considerar la tirada):<br>${det}</div>`;
 }
 function card(o,y,open){
   const mt=matText(o);
@@ -270,7 +282,7 @@ function matPrimary(o){
 function matSummaryHtml(res){
   const c={}; res.forEach(r=>{const k=matPrimary(r.o); c[k]=(c[k]||0)+1;});
   const rows=Object.entries(c).sort((a,b)=>b[1]-a[1]);
-  return `<div class="insight top"><b>Total de fichas encontradas: ${res.length}, por material</b><div class="scroll"><table style="margin-top:8px;max-width:420px"><thead><tr><th>Material</th><th style="text-align:right">Fichas</th><th style="text-align:right">%</th></tr></thead><tbody>${rows.map(([k,n])=>`<tr><td>${esc(k)}</td><td style="text-align:right">${n}</td><td style="text-align:right">${(n*100/res.length).toFixed(1)}%</td></tr>`).join('')}</tbody></table></div></div>`;
+  return `<div class="insight top"><b>Total de piezas encontradas: ${res.length}, por material</b><div class="scroll"><table style="margin-top:8px;max-width:420px"><thead><tr><th>Material</th><th style="text-align:right">Piezas</th><th style="text-align:right">%</th></tr></thead><tbody>${rows.map(([k,n])=>`<tr><td>${esc(k)}</td><td style="text-align:right">${n}</td><td style="text-align:right">${(n*100/res.length).toFixed(1)}%</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 function render(q){
   const res=search(q); const y=q.year?parseInt(q.year,10):null;
@@ -278,8 +290,8 @@ function render(q){
   const any = q.den||q.mat||q.mint||q.year||q.eng||q.txt;
   if(!any){ box.innerHTML='<div class="msg info">Escribe algún dato de la moneda para consultar el catálogo.</div>'; $('count').textContent=''; return; }
   if(!res.length){ box.innerHTML=`<div class="msg none"><b>No hay información</b> en el catálogo para esta combinación de datos. Prueba quitando algún filtro (por ejemplo el año o el grabador) o revisando la denominación.</div>`; $('count').textContent='0 resultados'; return; }
-  $('count').textContent = res.length+' ficha'+(res.length>1?'s':'')+' encontrada'+(res.length>1?'s':'');
-  box.innerHTML = (res.length>10?matSummaryHtml(res):'') + res.map((r,i)=>card(r.o,y,res.length<=3&&i<3)).join('') + (res.length>1?insightHtml(res.map(r=>({o:r.o,rows:pricedRows(r.o,y)})),y,true):'');
+  $('count').textContent = res.length+' pieza'+(res.length>1?'s':'')+' encontrada'+(res.length>1?'s':'');
+  box.innerHTML = (res.length>10?matSummaryHtml(res):'') + (res.length>1?insightHtml(res.map(r=>({o:r.o,rows:pricedRows(r.o,y)})),y,true)+topPriceAllHtml(res,y):'') + res.map((r,i)=>card(r.o,y,res.length<=3&&i<3)).join('');
 }
 function readForm(){ return {den:$('den').value.trim(),mat:$('mat').value,mint:$('mint').value,year:$('year').value.trim(),eng:$('eng').value.trim(),txt:$('txt').value.trim()}; }
 $('form').addEventListener('submit',e=>{e.preventDefault();render(readForm());});
